@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بَوح — رسائل مجهولة وأسئلة صريحة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">💌 <span>بَوح</span></a>
+    <div class="top-actions" id="topActions"></div>
+  </header>
+
+  <main class="shell">
+    <!-- 1. شاشة تسجيل الدخول وإنشاء الحساب -->
+    <section id="viewAuth" class="card hidden">
+      <div class="hero-copy">
+        <h1>استقبل رسائل وأسئلة أصدقائك بسرية تامة</h1>
+        <p>أنشئ رابطك الشخصي في ثوانٍ، شاركه، وردّ على الرسائل الجميلة علناً على صفحتك.</p>
+      </div>
+      <div class="tabs">
+        <button type="button" class="tab active" data-auth-tab="register">حساب جديد</button>
+        <button type="button" class="tab" data-auth-tab="login">تسجيل الدخول</button>
+      </div>
+      <form id="authForm" class="form-stack">
+        <div id="displayNameWrap">
+          <label>الاسم الظاهر للزوار</label>
+          <input type="text" id="inpDisplayName" placeholder="مثال: أيمن" maxlength="60" />
+        </div>
+        <div>
+          <label>اسم المستخدم (سيظهر في رابطك: /u/username)</label>
+          <input type="text" id="inpUsername" placeholder="ayman" pattern="[a-zA-Z0-9_]{3,24}" required dir="ltr" />
+        </div>
+        <div>
+          <label>كلمة المرور</label>
+          <input type="password" id="inpPassword" placeholder="••••••••" minlength="6" required dir="ltr" />
+        </div>
+        <button type="submit" class="btn-primary" id="authSubmitBtn">إنشاء رابطي الآن</button>
+      </form>
+    </section>
+
+    <!-- 2. شاشة صندوق الوارد (بعد تسجيل الدخول) -->
+    <section id="viewInbox" class="stack hidden">
+      <div class="card profile-banner">
+        <div>
+          <h2 id="meDisplayName">—</h2>
+          <p class="muted" id="meBio">—</p>
+        </div>
+        <div class="link-box">
+          <code id="meShareUrl" dir="ltr">—</code>
+          <button type="button" class="btn-primary" id="btnCopyLink">نسخ الرابط</button>
+          <a class="btn-ghost" id="btnOpenPublic" href="#">معاينة صفحتي ↗</a>
+        </div>
+        <div class="profile-controls">
+          <label class="toggle-line">
+            <input type="checkbox" id="chkAccepting" checked />
+            <span>استقبال رسائل جديدة</span>
+          </label>
+          <button type="button" class="btn-ghost" id="btnEditBio">تعديل النبذة</button>
+          <button type="button" class="btn-ghost" id="btnRefreshInbox">تحديث ↻</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3>📥 صندوق الرسائل (<span id="inboxCount">0</span>)</h3>
+      </div>
+      <div id="inboxList" class="stack"></div>
+    </section>
+
+    <!-- 3. الصفحة العامة لإرسال رسالة مجهولة (/u/username) -->
+    <section id="viewPublic" class="stack hidden">
+      <div class="card public-card">
+        <div class="avatar-circle" id="pubAvatar">؟</div>
+        <h2 id="pubDisplayName">—</h2>
+        <p class="muted" id="pubBio">—</p>
+
+        <form id="sendMsgForm" class="form-stack" style="margin-top:16px;">
+          <textarea id="inpAnonMsg" rows="4" maxlength="600" placeholder="اكتب رسالتك الصريحة أو سؤالك هنا... هويتك مخفية تماماً 🔒" required></textarea>
+          <div class="send-foot">
+            <span class="muted" id="charCount">0 / 600</span>
+            <button type="submit" class="btn-primary" id="btnSendAnon">إرسال بسرية 💌</button>
+          </div>
+        </form>
+        <div id="pubClosedNotice" class="notice hidden">صاحب هذه الصفحة أوقف استقبال الرسائل مؤقتاً.</div>
+      </div>
+
+      <div class="section-head">
+        <h3>✨ الردود المنشورة (<span id="pubRepliesCount">0</span>)</h3>
+      </div>
+      <div id="pubRepliesList" class="stack"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -237,7 +237,7 @@
     }
     renderTopActions();
 
-    const m = location.pathname.match(/^/u/([a-zA-Z0-9_]+)/?$/);
+    const m = location.pathname.match(new RegExp("^/u/([a-zA-Z0-9_]+)/?$"));
     if (m) {
       await loadPublicView(m[1]);
     } else if (currentUser) {

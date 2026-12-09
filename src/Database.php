@@ -62,16 +62,20 @@ class Database
             bio VARCHAR(240) DEFAULT '',
             password_hash VARCHAR(255) NOT NULL,
             accepting_messages SMALLINT NOT NULL DEFAULT 1,
+            profile_views INT NOT NULL DEFAULT 0,
             created_at BIGINT NOT NULL
         )");
 
         $pdo->exec("CREATE TABLE IF NOT EXISTS messages (
             id $id,
             recipient_id $fk,
+            category VARCHAR(24) NOT NULL DEFAULT 'message',
             content TEXT NOT NULL,
             reply TEXT DEFAULT '',
             is_public SMALLINT NOT NULL DEFAULT 0,
+            is_pinned SMALLINT NOT NULL DEFAULT 0,
             is_read SMALLINT NOT NULL DEFAULT 0,
+            likes INT NOT NULL DEFAULT 0,
             sender_ip_hash VARCHAR(64) DEFAULT '',
             created_at BIGINT NOT NULL,
             replied_at BIGINT DEFAULT NULL,
@@ -84,5 +88,16 @@ class Database
             action VARCHAR(32) NOT NULL,
             created_at BIGINT NOT NULL
         )");
+
+        // ترقية آمنة للجداول الموجودة مسبقاً بدون فقد أي بيانات
+        $alters = [
+            "ALTER TABLE users ADD COLUMN profile_views INT NOT NULL DEFAULT 0",
+            "ALTER TABLE messages ADD COLUMN category VARCHAR(24) NOT NULL DEFAULT 'message'",
+            "ALTER TABLE messages ADD COLUMN is_pinned SMALLINT NOT NULL DEFAULT 0",
+            "ALTER TABLE messages ADD COLUMN likes INT NOT NULL DEFAULT 0",
+        ];
+        foreach ($alters as $sql) {
+            try { $pdo->exec($sql); } catch (Throwable) {}
+        }
     }
 }

@@ -18,7 +18,7 @@
     <section id="viewAuth" class="card hidden">
       <div class="hero-copy">
         <h1>استقبل رسائل وأسئلة أصدقائك بسرية تامة</h1>
-        <p>أنشئ رابطك الشخصي في ثوانٍ، شاركه، وردّ على الرسائل الجميلة علناً على صفحتك.</p>
+        <p>أنشئ رابطك الشخصي في ثوانٍ، شاركه، وردّ على الرسائل الجميلة علناً أو كبطاقة ستوري.</p>
       </div>
       <div class="tabs">
         <button type="button" class="tab active" data-auth-tab="register">حساب جديد</button>
@@ -41,31 +41,61 @@
       </form>
     </section>
 
-    <!-- 2. شاشة صندوق الوارد (بعد تسجيل الدخول) -->
+    <!-- 2. شاشة صندوق الوارد -->
     <section id="viewInbox" class="stack hidden">
       <div class="card profile-banner">
-        <div>
-          <h2 id="meDisplayName">—</h2>
-          <p class="muted" id="meBio">—</p>
+        <div class="profile-top-row">
+          <div>
+            <h2 id="meDisplayName">—</h2>
+            <p class="muted" id="meBio">—</p>
+          </div>
+          <span class="live-badge" title="يتحدّث تلقائياً كل 6 ثوانٍ">● متصل حي</span>
         </div>
+
         <div class="link-box">
           <code id="meShareUrl" dir="ltr">—</code>
           <button type="button" class="btn-primary" id="btnCopyLink">نسخ الرابط</button>
-          <a class="btn-ghost" id="btnOpenPublic" href="#">معاينة صفحتي ↗</a>
+          <a class="btn-whatsapp" id="btnWhatsappShare" href="#" target="_blank" rel="noopener">واتساب ↗</a>
+          <a class="btn-ghost" id="btnOpenPublic" href="#">صفحتي ↗</a>
         </div>
+
+        <div class="stats-grid">
+          <div class="stat-pill"><strong id="statTotal">0</strong><span>إجمالي الرسائل</span></div>
+          <div class="stat-pill"><strong id="statUnread">0</strong><span>غير مقروءة</span></div>
+          <div class="stat-pill"><strong id="statPublished">0</strong><span>ردود منشورة</span></div>
+          <div class="stat-pill"><strong id="statViews">0</strong><span>زيارات الرابط</span></div>
+        </div>
+
         <div class="profile-controls">
           <label class="toggle-line">
             <input type="checkbox" id="chkAccepting" checked />
             <span>استقبال رسائل جديدة</span>
           </label>
-          <button type="button" class="btn-ghost" id="btnEditBio">تعديل النبذة</button>
-          <button type="button" class="btn-ghost" id="btnRefreshInbox">تحديث ↻</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-ghost" id="btnEditBio">تعديل النبذة</button>
+            <button type="button" class="btn-ghost" id="btnTogglePassBox">🔑 كلمة المرور</button>
+            <button type="button" class="btn-ghost" id="btnRefreshInbox">تحديث ↻</button>
+          </div>
         </div>
+
+        <!-- نموذج تغيير كلمة المرور -->
+        <form id="changePassForm" class="sub-box hidden">
+          <div class="pass-grid">
+            <input type="password" id="inpOldPass" placeholder="كلمة المرور الحالية" required dir="ltr" />
+            <input type="password" id="inpNewPass" placeholder="كلمة المرور الجديدة (6+)" minlength="6" required dir="ltr" />
+            <button type="submit" class="btn-primary">حفظ</button>
+          </div>
+        </form>
       </div>
 
-      <div class="section-head">
-        <h3>📥 صندوق الرسائل (<span id="inboxCount">0</span>)</h3>
+      <!-- فلاتر صندوق الوارد -->
+      <div class="filter-bar" id="inboxFilters">
+        <button type="button" class="filter-pill active" data-filter="all">الكل</button>
+        <button type="button" class="filter-pill" data-filter="unread">جديد ✨</button>
+        <button type="button" class="filter-pill" data-filter="published">منشور 🌍</button>
+        <button type="button" class="filter-pill" data-filter="unanswered">بانتظار الرد ⏳</button>
       </div>
+
       <div id="inboxList" class="stack"></div>
     </section>
 
@@ -76,10 +106,21 @@
         <h2 id="pubDisplayName">—</h2>
         <p class="muted" id="pubBio">—</p>
 
-        <form id="sendMsgForm" class="form-stack" style="margin-top:16px;">
+        <form id="sendMsgForm" class="form-stack" style="margin-top:16px;text-align:right;">
+          <div class="cat-row" id="msgCatRow">
+            <button type="button" class="cat-pill active" data-cat="message">💌 رسالة صريحة</button>
+            <button type="button" class="cat-pill" data-cat="question">❓ سؤال</button>
+            <button type="button" class="cat-pill" data-cat="advice">💡 نصيحة</button>
+            <button type="button" class="cat-pill" data-cat="compliment">🌟 كلمة حلوة</button>
+          </div>
+
           <textarea id="inpAnonMsg" rows="4" maxlength="600" placeholder="اكتب رسالتك الصريحة أو سؤالك هنا... هويتك مخفية تماماً 🔒" required></textarea>
+
           <div class="send-foot">
-            <span class="muted" id="charCount">0 / 600</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="btn-ghost" id="btnRandomPrompt" title="اقترح سؤالاً جاهزاً">🎲 اقترح سؤالاً</button>
+              <span class="muted" id="charCount">0 / 600</span>
+            </div>
             <button type="submit" class="btn-primary" id="btnSendAnon">إرسال بسرية 💌</button>
           </div>
         </form>
@@ -92,6 +133,26 @@
       <div id="pubRepliesList" class="stack"></div>
     </section>
   </main>
+
+  <!-- نافذة معاينة ومشاركة بطاقة الستوري (PNG) -->
+  <div id="storyModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>🖼️ بطاقة مشاركة للستوري</strong>
+        <button type="button" class="btn-ghost" id="btnCloseStoryModal">✕</button>
+      </div>
+      <div class="theme-dots" id="storyThemeDots">
+        <button type="button" class="theme-dot active" data-stheme="emerald" style="background:#0f3d2e;"></button>
+        <button type="button" class="theme-dot" data-stheme="ocean" style="background:#0f2942;"></button>
+        <button type="button" class="theme-dot" data-stheme="plum" style="background:#2d1638;"></button>
+      </div>
+      <canvas id="storyCanvas" width="1080" height="1350" class="story-preview-canvas"></canvas>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnDownloadStory">⬇️ حفظ الصورة</button>
+        <button type="button" class="btn-ghost" id="btnShareStory">📤 مشاركة</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast hidden"></div>
   <script src="/app.js"></script>

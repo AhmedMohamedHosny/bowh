@@ -11,6 +11,7 @@ class AuthController
             'displayName' => (string)$u['display_name'],
             'bio' => (string)$u['bio'],
             'acceptingMessages' => (bool)$u['accepting_messages'],
+            'profileViews' => (int)($u['profile_views'] ?? 0),
             'createdAt' => (int)$u['created_at'],
         ];
     }
@@ -41,14 +42,15 @@ class AuthController
 
         $now = (int)(microtime(true) * 1000);
         $hash = password_hash($password, PASSWORD_BCRYPT);
+        $defaultBio = 'أرسل لي رسالة مجهولة أو سؤالاً صريحاً بكل احترام ✨';
         $stmt = $pdo->prepare(
-            'INSERT INTO users (username, display_name, bio, password_hash, accepting_messages, created_at)
-             VALUES (:u, :dn, :bio, :ph, 1, :ca)'
+            'INSERT INTO users (username, display_name, bio, password_hash, accepting_messages, profile_views, created_at)
+             VALUES (:u, :dn, :bio, :ph, 1, 0, :ca)'
         );
         $stmt->execute([
             ':u' => $username,
             ':dn' => $displayName,
-            ':bio' => 'أرسل لي رسالة مجهولة أو سؤالاً صريحاً بكل احترام ✨',
+            ':bio' => $defaultBio,
             ':ph' => $hash,
             ':ca' => $now,
         ]);
@@ -58,8 +60,9 @@ class AuthController
             'id' => $uid,
             'username' => $username,
             'display_name' => $displayName,
-            'bio' => 'أرسل لي رسالة مجهولة أو سؤالاً صريحاً بكل احترام ✨',
+            'bio' => $defaultBio,
             'accepting_messages' => 1,
+            'profile_views' => 0,
             'created_at' => $now,
         ];
 
@@ -89,7 +92,11 @@ class AuthController
     public static function me(): void
     {
         $user = Auth::requireUser();
-        Response::json(['ok' => true, 'user' => self::formatUser($user)]);
+        $pdo = Database::pdo();
+        $stmt = $pdo->prepare('SELECT * FROM users WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => (int)$user['id']]);
+        $fresh = $stmt->fetch() ?: $user;
+        Response::json(['ok' => true, 'user' => self::formatUser($fresh)]);
     }
 
     public static function updateProfile(): void
@@ -116,5 +123,32 @@ class AuthController
         $user['bio'] = $bio;
         $user['accepting_messages'] = $accepting;
         Response::json(['ok' => true, 'user' => self::formatUser($user)]);
+    }
+
+    public static function changePassword(): void
+    {
+        $user = Auth::requireUser();
+        $d = Response::body();
+        $current = (string)($d['currentPassword'] ?? '');
+        $next = (string)($d['newPassword'] ?? '');
+
+        if (strlen($next) < 6) {
+            Response::error('كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف.', 422);
+        }
+
+        $pdo = Database::pdo();
+        $stmt = $pdo->prepare('SELECT password_hash FROM users WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => (int)$user['id']]);
+        $row = $stmt->fetch();
+
+        if (!$row || !password_verify($current, (string)$row['password_hash'])) {
+            Response::error('كلمة المرور الحالية غير صحيحة.', 401);
+        }
+
+        $newHash = password_hash($next, PASSWORD_BCRYPT);
+        $pdo->prepare('UPDATE users SET password_hash = :ph WHERE id = :id')
+            ->execute([':ph' => $newHash, ':id' => (int)$user['id']]);
+
+        Response::json(['ok' => true, 'message' => 'تم تغيير كلمة المرور بنجاح ✓']);
     }
 }
